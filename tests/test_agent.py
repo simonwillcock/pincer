@@ -2,7 +2,8 @@
 
 import pytest
 
-from pincer.core.agent import Agent, AgentResponse
+from pincer.core.agent import Agent, AgentResponse, StreamChunk, StreamEventType
+from pincer.exceptions import LLMError
 from pincer.llm.base import LLMResponse, ToolCall
 
 
@@ -69,3 +70,36 @@ async def test_tool_not_found(settings, mock_llm, session_manager, cost_tracker,
     result = await agent.handle_message("user1", "test", "Use nonexistent tool")
     # Agent should handle gracefully — the LLM gets an error and responds
     assert result.text == "Sorry, that tool isn't available."
+
+
+@pytest.mark.asyncio
+async def test_handle_message_connection_error(settings, mock_llm, session_manager, cost_tracker, tool_registry):
+    """handle_message returns a friendly message when the LLM provider is unreachable."""
+    mock_llm.complete.side_effect = LLMError(
+        "Cannot connect to Ollama at http://localhost:11434/v1. Is 'ollama serve' running?"
+    )
+
+    agent = Agent(settings, mock_llm, session_manager, cost_tracker, tool_registry)
+    result = await agent.handle_message("user1", "test", "Hello!")
+
+    assert isinstance(result, AgentResponse)
+    assert "couldn't reach the language model" in result.text
+    assert "ollama serve" in result.text
+
+
+@pytest.mark.asyncio
+async def test_handle_message_stream_connection_error(settings, mock_llm, session_manager, cost_tracker, tool_registry):
+    """handle_message_stream yields a DONE chunk with friendly message on connection failure."""
+    mock_llm.complete.side_effect = LLMError(
+        "Cannot connect to Ollama at http://localhost:11434/v1. Is 'ollama serve' running?"
+    )
+
+    agent = Agent(settings, mock_llm, session_manager, cost_tracker, tool_registry)
+    chunks = []
+    async for chunk in agent.handle_message_stream("user1", "test", "Hello!"):
+        chunks.append(chunk)
+
+    assert len(chunks) == 1
+    assert chunks[0].type == StreamEventType.DONE
+    assert "couldn't reach the language model" in chunks[0].content
+    assert "ollama serve" in chunks[0].content

@@ -259,7 +259,10 @@ class Agent:
                     session.messages = _sanitize_tool_pairs(session.messages)
                     await self._sessions._persist(session)  # noqa: SLF001
                     continue
-                raise
+                # Connection or provider error — return a friendly message
+                logger.error("LLM error: %s", e)
+                final_text = f"Sorry, I couldn't reach the language model. {e}"
+                break
 
             # Track cost
             try:
@@ -431,7 +434,13 @@ class Agent:
                     session.messages = _sanitize_tool_pairs(session.messages)
                     await self._sessions._persist(session)  # noqa: SLF001
                     continue
-                raise
+                # Connection or provider error — return a friendly message
+                logger.error("LLM error: %s", e)
+                yield StreamChunk(
+                    StreamEventType.DONE,
+                    f"Sorry, I couldn't reach the language model. {e}",
+                )
+                return
 
             if not response.has_tool_calls:
                 break
