@@ -85,6 +85,9 @@ complete list. Key variables added in Sprint 5:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
+| `PINCER_DEFAULT_PROVIDER` | `anthropic` | LLM provider: `anthropic`, `openai`, `grok`, `ollama` |
+| `PINCER_OLLAMA_BASE_URL` | `http://localhost:11434/v1` | Ollama API endpoint (OpenAI-compatible) |
+| `PINCER_OLLAMA_MODEL` | `mistral` | Default Ollama model |
 | `PINCER_DASHBOARD_TOKEN` | (empty) | Bearer token for API auth |
 | `PINCER_DASHBOARD_HOST` | `127.0.0.1` | API server bind host |
 | `PINCER_DASHBOARD_PORT` | `8080` | API server port |

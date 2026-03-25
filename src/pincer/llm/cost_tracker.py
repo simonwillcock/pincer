@@ -29,6 +29,15 @@ PRICING: dict[str, tuple[float, float]] = {
     "claude-sonnet-4-5-20250929": (3.0, 15.0),
     "claude-sonnet-4-20250514": (3.0, 15.0),
     "claude-haiku-4-5-20251001": (0.80, 4.0),
+    # Ollama (local — free)
+    "mistral": (0.0, 0.0),
+    "llama3.1": (0.0, 0.0),
+    "llama3.1:8b": (0.0, 0.0),
+    "llama3.2": (0.0, 0.0),
+    "codellama": (0.0, 0.0),
+    "gemma2": (0.0, 0.0),
+    "phi3": (0.0, 0.0),
+    "qwen2.5": (0.0, 0.0),
     # OpenAI
     "gpt-4o": (2.50, 10.0),
     "gpt-4o-mini": (0.15, 0.60),

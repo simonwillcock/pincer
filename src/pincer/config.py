@@ -22,6 +22,7 @@ class LLMProvider(StrEnum):
     ANTHROPIC = "anthropic"
     OPENAI = "openai"
     GROK = "grok"
+    OLLAMA = "ollama"
 
 
 class LogLevel(StrEnum):
@@ -193,6 +194,16 @@ class Settings(BaseSettings):
     )
     image_daily_limit: int = Field(default=50, ge=0, description="Max image generations per day (0 = unlimited)")
 
+    # ── Ollama (Local LLM) ─────────────────────────────────
+    ollama_base_url: str = Field(
+        default="http://localhost:11434/v1",
+        description="Ollama API base URL (OpenAI-compatible endpoint)",
+    )
+    ollama_model: str = Field(
+        default="mistral",
+        description="Default Ollama model to use",
+    )
+
     # ── Signal Messenger (Sprint 7.5) ────────────────────
     signal_enabled: bool = Field(default=False, description="Enable Signal channel")
     signal_api_url: str = Field(default="http://signal-api:8080", description="signal-cli-rest-api base URL")
@@ -265,13 +276,18 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_api_keys(self) -> Settings:
         """Ensure at least one LLM provider API key is set."""
+        # Ollama runs locally — no API key needed
+        if self.default_provider == LLMProvider.OLLAMA:
+            return self
+
         anthropic_set = self.anthropic_api_key.get_secret_value() != ""
         openai_set = self.openai_api_key.get_secret_value() != ""
         grok_set = self.grok_api_key.get_secret_value() != ""
         if not anthropic_set and not openai_set and not grok_set:
             raise ValueError(
                 "At least one LLM API key required. "
-                "Set PINCER_ANTHROPIC_API_KEY, PINCER_OPENAI_API_KEY, or PINCER_GROK_API_KEY."
+                "Set PINCER_ANTHROPIC_API_KEY, PINCER_OPENAI_API_KEY, or PINCER_GROK_API_KEY "
+                "(or use PINCER_DEFAULT_PROVIDER=ollama for local models)."
             )
         if self.default_provider == LLMProvider.ANTHROPIC and not anthropic_set:
             if openai_set:

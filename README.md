@@ -340,13 +340,19 @@ Set one or more — failover is automatic.
 
 | Provider | Env var | Models |
 |----------|---------|--------|
-| **Anthropic** ⭐ | `PINCER_LLM_API_KEY` | Claude Opus 4.6 / Sonnet 4.5 / Haiku 4.5 |
-| **OpenAI** | `PINCER_LLM_API_KEY` | GPT-4o / GPT-5 / o-series |
-| **DeepSeek** | `PINCER_LLM_API_KEY` | DeepSeek V3 / R1 |
-| **Ollama** | `OLLAMA_HOST` | Any local model — fully offline, $0 |
-| **OpenRouter** | `PINCER_LLM_API_KEY` | 100+ models, single key |
+| **Anthropic** ⭐ | `PINCER_ANTHROPIC_API_KEY` | Claude Opus 4.6 / Sonnet 4.5 / Haiku 4.5 |
+| **OpenAI** | `PINCER_OPENAI_API_KEY` | GPT-4o / GPT-5 / o-series |
+| **Grok (xAI)** | `PINCER_GROK_API_KEY` | Grok-3 / Grok-3 Mini |
+| **Ollama** 🆓 | `PINCER_OLLAMA_BASE_URL` | Any local model (Mistral, Llama, etc.) — fully offline, $0 |
 
 **Recommendation:** Claude Sonnet 4.5 for tool-use quality and prompt-injection resistance. Ollama for zero-cost, fully private operation.
+
+**Ollama quick start:**
+```bash
+ollama pull mistral                        # download a model
+export PINCER_DEFAULT_PROVIDER=ollama      # switch to local inference
+pincer run                                 # no API key needed
+```
 
 </details>
 

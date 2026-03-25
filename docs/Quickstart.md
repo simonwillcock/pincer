@@ -8,7 +8,7 @@ Get a personal AI agent running on your machine, answering you on Telegram, in u
 
 - **Python 3.11+** — [install](https://python.org/downloads)
 - **A Telegram account** — you'll create a bot via BotFather
-- **An LLM API key** — Anthropic (Claude) recommended, OpenAI also supported
+- **An LLM API key** — Anthropic (Claude) recommended, OpenAI also supported. Or use **[Ollama](https://ollama.com)** for free, fully offline local models (no API key needed)
 
 ---
 
@@ -41,7 +41,7 @@ pincer init
 
 The wizard walks you through:
 
-1. **LLM Provider** — paste your Anthropic or OpenAI API key
+1. **LLM Provider** — paste your Anthropic or OpenAI API key (or choose Ollama for local models)
 2. **Telegram Bot** — open [@BotFather](https://t.me/BotFather) in Telegram, send `/newbot`, follow prompts, paste the token
 3. **Allowed Users** — enter your Telegram user ID (the wizard shows you how to find it)
 4. **Budget** — set a daily spending limit (default: $5/day)
@@ -172,6 +172,27 @@ pincer doctor
 ```
 
 This runs 25+ health checks including API key validation, network connectivity, and budget status.
+
+### Using Ollama (local, free)
+
+If you prefer fully offline, zero-cost inference:
+
+```bash
+# 1. Install Ollama — https://ollama.com
+# 2. Pull a model
+ollama pull mistral
+
+# 3. Add to your .env (or set as environment variables)
+PINCER_DEFAULT_PROVIDER=ollama
+# Optional:
+# PINCER_OLLAMA_BASE_URL=http://localhost:11434/v1
+# PINCER_OLLAMA_MODEL=mistral
+
+# 4. Start Pincer — no API key needed
+pincer run
+```
+
+If you get a connection error, make sure `ollama serve` is running.
 
 ### Still stuck?
 
